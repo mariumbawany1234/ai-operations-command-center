@@ -1,0 +1,45 @@
+[project]
+name = "ai-operations-command-center-api"
+version = "0.1.0"
+description = "API for the AI Operations Command Center"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.162.7",
+  "langchain-huggingface>=1.2.3",
+  "langchain-text-splitters>=1.1.3",
+  "pydantic-settings==2.16.3",
+  "pypdf>=7.1.0",
+  "sentence-transformers>=6.3.0",
+  "uvicorn[standard]==0.54.0",
+]
+
+[project.optional-dependencies]
+ai = [
+  "chromadb==1.5.9",
+  "langchain-chroma==1.1.0",
+  "langchain-groq==1.1.3",
+  "langgraph==1.2.21",
+  "langgraph-checkpoint-postgres==3.2.0",
+  "supabase==2.34.1",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
