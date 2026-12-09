@@ -26,6 +26,10 @@ from services import (
     run_business_analysis
 )
 
+from execution_state import execution_state
+
+from execution_engine import run_execution
+
 
 # ==========================================
 # Settings (all overridable with env vars)
@@ -223,6 +227,35 @@ async def analyze(
                 )
             )
 
+# ==========================================
+# Agent Execution Layer
+# ==========================================
+
+
+@app.get("/execution/status")
+def execution_status():
+
+    return execution_state
+
+
+
+from threading import Thread
+from execution_engine import run_execution
+
+
+@app.post("/execution/start")
+def start_execution():
+
+    thread = Thread(
+        target=run_execution,
+        daemon=True
+    )
+
+    thread.start()
+
+    return {
+        "message": "Execution started"
+    }
 
 # ==========================================
 # Run Server

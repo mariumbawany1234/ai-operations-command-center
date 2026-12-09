@@ -1,8 +1,11 @@
 "use client";
 
 import { memo } from "react";
-import { Handle, Position } from "reactflow";
 
+import {
+  Handle,
+  Position,
+} from "@xyflow/react";
 
 function AgentNode({ data }: any) {
 

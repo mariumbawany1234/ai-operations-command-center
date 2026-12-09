@@ -95,3 +95,28 @@ export type Health = {
   version: string;
   demo_mode: boolean;
 };
+
+export type AgentStatus =
+  | "idle"
+  | "running"
+  | "completed"
+  | "failed";
+
+
+export type ExecutionAgent = {
+  id: string;
+  name: string;
+  icon: string;
+  status: AgentStatus;
+  latency: string;
+  tokens: number;
+  action: string;
+};
+
+
+export type ExecutionStatus = {
+  execution_id: string;
+  status: string;
+  started_at: number | null;
+  agents: ExecutionAgent[];
+};

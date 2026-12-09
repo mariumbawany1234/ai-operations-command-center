@@ -6,6 +6,12 @@ import { WorkflowMap } from "@/components/agents/workflow-map";
 import { ActivityTimeline } from "@/components/overview/activity-timeline";
 import { AgentLogs } from "@/components/overview/agent-logs";
 
+import { ExecutionMonitor } 
+from "@/components/agents/execution-monitor";
+
+import { ExecutionControl } 
+from "@/components/agents/execution-control";
+
 const agents = [
   {
     name: "Business Intelligence Agent",
@@ -55,8 +61,16 @@ export default function AgentsPage() {
         </p>
       </div>
 
-
+      
       <AgentStats />
+
+      <ExecutionControl />
+
+      <ExecutionControl />
+
+      <ExecutionMonitor />
+
+      <AgentGrid agents={agents} />
 
       <AgentGrid agents={agents} />
       <div className="mt-8">
