@@ -2,38 +2,32 @@ services:
   - type: web
     name: ai-operations-command-center-api
     runtime: python
+
     plan: starter
+
     region: oregon
-    rootDir: apps/api
-    buildCommand: pip install uv && uv sync --frozen --no-dev
-    startCommand: uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT
+
+    rootDir: .
+
+    buildCommand: pip install -r requirements.txt
+
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+
     healthCheckPath: /health
-    disk:
-      name: chroma
-      mountPath: /data
-      sizeGB: 1
+
     envVars:
+
       - key: PYTHON_VERSION
         value: "3.12.7"
-      - key: DEMO_MODE
-        value: "true"
-      - key: CHROMA_PATH
-        value: /data/chroma
-      - key: CORS_ORIGINS
-        sync: false
+
       - key: GROQ_API_KEY
         sync: false
-      - key: GROQ_ROUTER_MODEL
+
+      - key: ALLOWED_ORIGINS
         sync: false
-      - key: GROQ_BRIEF_MODEL
-        sync: false
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_ANON_KEY
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
-      - key: SUPABASE_JWT_SECRET
-        sync: false
-      - key: DATABASE_URL
-        sync: false
+
+      - key: RATE_LIMIT_PER_HOUR
+        value: "5"
+
+      - key: DAILY_LIMIT
+        value: "100"
