@@ -1,72 +1,44 @@
 import os
-
 from dotenv import load_dotenv
 
 from autogen_agentchat.agents import AssistantAgent
 from autogen_agentchat.conditions import MaxMessageTermination
 from autogen_agentchat.teams import RoundRobinGroupChat
-
 from autogen_ext.models.openai import OpenAIChatCompletionClient
 
 from business_data import business_dataset, verified_metrics
 
 
-# ==========================================
-# Environment
-# ==========================================
+def get_model_client() -> OpenAIChatCompletionClient:
+    """Create the Groq-backed OpenAI-compatible client lazily on demand."""
+    load_dotenv()
 
-load_dotenv()
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise ValueError("GROQ_API_KEY not found in environment.")
 
-api_key = os.getenv("GROQ_API_KEY")
-
-if not api_key:
-    raise ValueError("GROQ_API_KEY not found in .env file.")
-
-
-# ==========================================
-# Groq Model Client
-# ==========================================
-
-model_client = OpenAIChatCompletionClient(
-
-    model="openai/gpt-oss-20b",
-
-    api_key=api_key,
-
-    base_url="https://api.groq.com/openai/v1",
-
-    # gpt-oss is a reasoning model: reasoning tokens count against this
-    # limit. 1000 left the first agent with an empty visible answer.
-    max_tokens=4000,
-
-    reasoning_effort="low",
-
-    model_info={
-
-        "vision": False,
-
-        "function_calling": True,
-
-        "json_output": True,
-
-        "structured_output": False,
-
-        "family": "openai",
-
-    },
-
-    include_name_in_messages=True
-)
+    return OpenAIChatCompletionClient(
+        model="openai/gpt-oss-20b",
+        api_key=api_key,
+        base_url="https://api.groq.com/openai/v1",
+        # gpt-oss is a reasoning model: reasoning tokens count against this
+        # limit. 1000 left the first agent with an empty visible answer.
+        max_tokens=4000,
+        reasoning_effort="low",
+        model_info={
+            "vision": False,
+            "function_calling": True,
+            "json_output": True,
+            "structured_output": False,
+            "family": "openai",
+        },
+        include_name_in_messages=True,
+    )
 
 
-# ==========================================
-# Multi-Agent Team (built fresh for every request)
-# ==========================================
-# AutoGen agents and teams are stateful and cannot run concurrently.
-# A shared module-level team leaked history between requests and raised
-# "team is already running" on a second call, so we build a new one each time.
-
-def build_team():
+def build_team() -> RoundRobinGroupChat:
+    """Build a fresh multi-agent team for each request."""
+    model_client = get_model_client()
 
     business_manager = AssistantAgent(
         name="business_manager",
@@ -154,9 +126,5 @@ Keep the response under 150 words.
             executive,
         ],
         # 4 = the task message + one reply from each of the 3 agents.
-        # The task itself counts as a message, so 3 stopped the
-        # executive from ever speaking.
-        termination_condition=MaxMessageTermination(
-            max_messages=4
-        ),
+        termination_condition=MaxMessageTermination(max_messages=4),
     )
